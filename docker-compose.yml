@@ -1,0 +1,16 @@
+services:
+  bootnote:
+    build: .
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    environment:
+      - PORT=${PORT:-8000}
+      - DB_PATH=/data/notes.db
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-}
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-false}
+    volumes:
+      - bootnote-data:/data
+    restart: unless-stopped
+
+volumes:
+  bootnote-data:

@@ -1,0 +1,20 @@
+*.DS_Store
+release.sh
+
+# Data (database, created at runtime)
+data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+
+# Vendor deps (downloaded via download-deps.sh)
+static/vendor/
+
+# IDE
+.vscode/
+.idea/

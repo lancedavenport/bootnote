@@ -1,0 +1,13 @@
+<div class="notecard" data-note-id="{{ n.id }}">
+  <label class="notecard-select-wrap" onclick="event.stopPropagation()">
+    <input type="checkbox" class="notecard-checkbox" data-note-id="{{ n.id }}">
+    <span class="notecard-checkbox-visual"></span>
+  </label>
+  <a href="/note/{{ n.id }}" class="notecard-link">
+    <div class="notecard-title">{{ n.title or "Untitled Note" }}</div>
+    <div class="notecard-id">{{ n.id }}</div>
+    <div class="notecard-excerpt">{% if n.excerpt() %}{{ n.excerpt() }}{% else %}<span class="notecard-empty">Empty note</span>{% endif %}</div>
+  </a>
+  {% set note_id = n.id %}
+  {% include "components/toolbar.html" %}
+</div>

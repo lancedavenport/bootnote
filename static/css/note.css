@@ -1,0 +1,926 @@
+.main-container {
+    width: 1200px;
+}
+
+.ql-container {
+    background: var(--note);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+.dark-mode .ql-container {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.ql-container:focus-within {
+    border-color: #ccc;
+}
+
+.ql-editor {
+    /* font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+               "Liberation Mono", monospace; */
+    font-size: 18px; 
+    line-height: 1.6;
+    min-height: 70vh;
+    color: var(--note-text);
+    overflow: visible !important;
+}
+
+.ql-editor a {
+    cursor: pointer !important;
+    color: var(--blue);
+}
+
+.ql-tooltip {
+    z-index: 999;
+}
+
+/* Quill toolbar dark mode */
+.dark-mode .ql-bubble .ql-tooltip {
+    background-color: var(--card);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.dark-mode .ql-bubble .ql-tooltip-arrow {
+    border-bottom-color: var(--card);
+}
+
+.dark-mode .ql-bubble .ql-toolbar button {
+    color: var(--text);
+}
+
+.dark-mode .ql-bubble .ql-toolbar button:hover {
+    color: var(--blue);
+}
+
+.dark-mode .ql-bubble .ql-toolbar button.ql-active {
+    color: var(--blue);
+}
+
+
+/* Code block styling */
+.ql-code-block-container {
+    background: var(--codeblock) !important;
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 14px;
+    color: var(--code-text) !important;
+    padding: var(--padding) !important;
+}
+
+/* Code block language selector */
+.ql-code-block-container .ql-ui {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23666666' d='M5 7l5 6 5-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 12px;
+
+    padding: 8px 28px 8px 10px;
+    cursor: pointer;
+
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: var(--radius);
+    background-color: var(--card);
+}
+
+.dark-mode .ql-code-block-container .ql-ui {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23999999' d='M5 7l5 6 5-6z'/%3E%3C/svg%3E");
+}
+
+.note-wrapper {
+    position: relative;
+}
+
+.char-count {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    font-size: 12px;
+    color: var(--blue);
+    padding: 4px 8px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.title {
+    padding: 2px;
+    margin-bottom: var(--padding);
+}
+
+.title-input {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    outline: none;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    width: 100%;
+}
+
+.title-input::placeholder {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.note-id {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 5px;
+}
+
+.note-meta {
+    opacity: 0;
+    transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+    transition-delay: 80ms;
+}
+
+.main-container .title:hover .note-meta {
+    opacity: 1;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.toolbar-btn {
+    position: relative;
+    font-size: 12px;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 150ms ease;
+}
+
+.toolbar-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+.toolbar-btn.delete:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* Toolbar notification (for copy feedback) */
+.toolbar-notification {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    background: var(--text);
+    color: var(--card);
+    font-size: 11px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: toolbar-fadeInOut 1.5s ease forwards;
+}
+
+@keyframes toolbar-fadeInOut {
+    0% { opacity: 0; transform: translateX(-50%) translateY(4px); }
+    15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+}
+
+/* Toolbar dropdown */
+.toolbar-dropdown {
+    position: relative;
+}
+
+.toolbar-dropdown-menu {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    margin-bottom: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    min-width: 140px;
+    z-index: 100;
+    overflow: hidden;
+}
+
+
+.toolbar-dropdown-menu.show {
+    display: block;
+}
+
+.dropdown-item {
+    display: block;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    transition: background 150ms ease;
+}
+
+.dropdown-item:hover {
+    background: var(--bg);
+}
+
+.status-bar {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.status-item {
+    font-size: 12px;
+    color: var(--muted);
+    transition: color 150ms ease;
+}
+
+/* Save states */
+.status-item[data-state="saved"] {
+    color: #22c55e;
+}
+
+.status-item[data-state="saving"] {
+    color: var(--blue);
+}
+
+.status-item[data-state="unsaved"] {
+    color: #eab308;
+}
+
+.status-item[data-state="error"] {
+    color: #ef4444;
+}
+
+/* Spellcheck states */
+.status-item[data-state="on"] {
+    color: var(--blue);
+}
+
+.status-item[data-state="off"] {
+    color: var(--muted);
+}
+
+.stats.hidden {
+    display: none;
+}
+
+/* Conflict warning */
+.conflict-warning {
+    display: none;
+    color: #eab308;
+}
+
+.conflict-warning.show {
+    display: block;
+}
+
+.conflict-warning a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.conflict-warning a:hover {
+    color: var(--blue);
+}
+
+/* Notecard */
+.notecard {
+    position: relative;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    transition: all 150ms ease;
+}
+
+.notecard:hover {
+    border-color: var(--blue);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+
+.notecard-link {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: inherit;
+    min-height: 80px;
+    flex: 1;
+}
+
+.notecard-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.notecard-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.notecard-excerpt {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+.notecard-empty {
+    color: var(--border);
+    font-style: italic;
+}
+
+.notecard-id {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+}
+
+/* Toolbar inside notecard - positioned top right, hidden until hover */
+.notecard .toolbar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin-top: 0;
+    opacity: 0;
+    transition: opacity 150ms ease;
+    z-index: 2;
+}
+
+.notecard:hover .toolbar {
+    opacity: 1;
+}
+
+.notecard .toolbar-btn {
+    padding: 4px;
+    border: none;
+    background: transparent;
+}
+
+.notecard .toolbar-btn:hover {
+    background: transparent;
+}
+
+/* Notes list */
+.notes-list {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Batch bar that sits just above a .notes-list needs the same top breathing room */
+.batch-bar:has(+ .notes-list) {
+    margin-top: 32px;
+}
+.batch-bar + .notes-list {
+    margin-top: 20px;
+}
+
+.notes-list-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 8px 0;
+}
+
+/* Notes page (all notes listing) */
+.notes-page {
+    width: 100%;
+    max-width: 900px;
+    padding: 0 24px;
+}
+
+.notes-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 24px;
+}
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.notes-empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+}
+
+.notes-empty p {
+    margin-bottom: 16px;
+}
+/* Dashboard header */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+/* Dashboard controls */
+.dashboard-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.sort-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 150ms ease;
+}
+
+.sort-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+.sort-btn svg {
+    flex-shrink: 0;
+}
+
+#sort-label {
+    font-weight: 500;
+}
+
+.reverse-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.reverse-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+/* -----------------------
+   Notecard selection checkbox
+   ----------------------- */
+
+/* The label that wraps the native checkbox + custom visual */
+.notecard-select-wrap {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    /* hidden by default; shown on hover OR when selection mode is active */
+    opacity: 0;
+    transition: opacity 150ms ease;
+}
+
+/* Show checkbox on card hover (always) */
+.notecard:hover .notecard-select-wrap {
+    opacity: 1;
+}
+
+/* Show checkbox on ALL cards when selection mode is active */
+.notes-grid.selection-mode .notecard-select-wrap,
+.notes-list.selection-mode .notecard-select-wrap {
+    opacity: 1;
+}
+
+/* Keep checkbox visible when the card is selected, even without hover */
+.notecard.selected .notecard-select-wrap {
+    opacity: 1;
+}
+
+/* Hide the native checkbox visually */
+.notecard-checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* The custom visual square */
+.notecard-checkbox-visual {
+    display: block;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    background: var(--card);
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+.notecard-select-wrap:hover .notecard-checkbox-visual {
+    border-color: var(--blue);
+}
+
+/* Checked state */
+.notecard-checkbox:checked + .notecard-checkbox-visual {
+    background: var(--blue);
+    border-color: var(--blue);
+    /* inline SVG checkmark via background-image */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 14px;
+}
+
+/* Card highlight when selected */
+.notecard.selected {
+    border-color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 8%, var(--card));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 25%, transparent);
+}
+
+
+/* -----------------------
+   Batch action bar
+   ----------------------- */
+.batch-bar {
+    display: none;                  /* hidden until selection mode */
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.batch-bar.show {
+    display: flex;
+}
+
+.batch-bar-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.batch-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* "select all" toggle button */
+.batch-select-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    transition: border-color 150ms ease, color 150ms ease;
+}
+
+.batch-select-all:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+/* count label */
+.batch-count {
+    font-size: 13px;
+    color: var(--muted);
+    flex-grow: 1;
+}
+
+.batch-count strong {
+    color: var(--text);
+}
+
+/* action buttons inside the bar */
+.batch-action {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.batch-action:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+.batch-action.danger:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* close / cancel button */
+.batch-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 150ms ease;
+}
+
+.batch-close:hover {
+    color: var(--text);
+}
+
+/* -----------------------
+   Batch download dropdown
+   ----------------------- */
+.batch-dropdown {
+    position: relative;
+}
+
+.batch-dropdown-menu {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    min-width: 150px;
+    z-index: 100;
+    overflow: hidden;
+}
+
+.batch-dropdown-menu.show {
+    display: block;
+}
+
+.batch-download-format {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 13px;
+    color: var(--text);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: background 150ms ease;
+}
+
+.batch-download-format:hover {
+    background: var(--bg);
+}
+
+/* Desktop breakpoint */
+@media (max-width: 1400px) {
+    .main-container {
+        width: 90vw;
+    }
+}
+
+/* -----------------------
+   Mobile
+   ----------------------- */
+@media (max-width: 600px) {
+    .main-container {
+        width: 100%;
+        padding: 0 12px;
+    }
+
+    /* Title */
+    .title {
+        margin-bottom: 10px;
+    }
+
+    .title-input {
+        font-size: 26px;
+    }
+
+    /* Editor */
+    .ql-editor {
+        min-height: 50vh;
+        padding: 16px 14px;
+    }
+
+    .ql-container {
+        border-radius: 12px;
+    }
+
+    /* Code blocks */
+    .ql-code-block-container {
+        font-size: 13px;
+        padding: 12px !important;
+        border-radius: 4px;
+    }
+
+    .ql-code-block-container .ql-ui {
+        font-size: 11px;
+        padding: 6px 24px 6px 8px;
+    }
+
+    /* Char count */
+    .char-count {
+        font-size: 11px;
+        bottom: 8px;
+        right: 10px;
+    }
+
+    /* Status bar */
+    .status-bar {
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .status-item {
+        font-size: 13px;
+    }
+
+    /* Toolbar buttons */
+    .toolbar {
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .toolbar-btn {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+
+    .toolbar-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .toolbar-dropdown-menu {
+        border-radius: 12px;
+    }
+
+    .dropdown-item {
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+
+    /* Notecards */
+    .notecard {
+        border-radius: 12px;
+    }
+
+    .notecard-link {
+        padding: 14px 16px;
+        min-height: 70px;
+    }
+
+    .notecard-title {
+        font-size: 16px;
+    }
+
+    .notecard-excerpt {
+        font-size: 14px;
+    }
+
+    .notecard-id {
+        font-size: 11px;
+    }
+
+    /* Notecard toolbar always visible on mobile (no hover) */
+    .notecard .toolbar {
+        opacity: 1;
+    }
+
+    .notecard .toolbar-btn {
+        padding: 8px;
+    }
+
+    .notecard .toolbar-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* Notecard checkbox always visible on mobile */
+    .notecard-select-wrap {
+        opacity: 1;
+        width: 36px;
+        height: 36px;
+    }
+
+    .notecard-checkbox-visual {
+        width: 26px;
+        height: 26px;
+    }
+
+    /* Notes list */
+    .notes-list-title {
+        font-size: 15px;
+    }
+
+    /* Dashboard */
+    .notes-page {
+        padding: 0 12px;
+    }
+
+    .notes-title {
+        font-size: 22px;
+        margin-bottom: 16px;
+    }
+
+    .dashboard-header {
+        margin-bottom: 16px;
+    }
+
+    .notes-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .sort-btn {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .sort-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .reverse-btn {
+        padding: 10px;
+    }
+
+    .reverse-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Batch bar */
+    .batch-bar {
+        padding: 10px 12px;
+    }
+
+    .batch-select-all,
+    .batch-action {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    .batch-count {
+        font-size: 14px;
+    }
+
+    .batch-dropdown-menu {
+        border-radius: 12px;
+    }
+
+    .batch-download-format {
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+}

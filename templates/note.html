@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/note.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.bubble.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-light.min.css">
+<!-- <link rel="stylesheet" href="/static/vendor/quill.bubble.css"> -->
+<!-- <link rel="stylesheet" href="/static/vendor/atom-one-light.min.css"> -->
+<title>{{ note.title if note.title else "Untitled Note" }}</title>
+{% endblock %}
+
+{% block content %}
+{% set standalone = false %}
+{% include "components/note_content.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/toolbar.js"></script>
+<script src="/static/js/select.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<!-- <script src="/static/vendor/highlight.min.js"></script> -->
+<!-- <script src="/static/vendor/quill.js"></script> -->
+<script src="/static/js/editor-core.js"></script>
+<script src="/static/js/editor-server.js"></script>
+<script>
+    /// Load editor_server.js
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.querySelector('.main-container');
+    initServerEditor({
+        noteId: container.dataset.noteId,
+        initialOps: JSON.parse(container.dataset.initialOps),
+        initialUpdatedAt: parseInt(container.dataset.updatedAt, 10)
+    });
+});
+</script>
+{% endblock %}
