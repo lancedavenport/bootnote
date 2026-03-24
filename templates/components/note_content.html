@@ -1,0 +1,49 @@
+<section 
+  class="main-container" 
+  data-note-id="{{ note.id }}" 
+  data-initial-ops='{{ note.ops | tojson }}'
+  data-local-ops='{{ note.ops | tojson }}'
+  data-updated-at="{{ note.updated_at }}"
+>
+  <div class="title">
+    <input 
+      type="text" 
+      class="title-input" 
+      id="note-title" 
+      maxlength="50"
+      placeholder="Untitled Note"
+      {% if note and note.title %}value="{{ note.title }}"{% endif %}
+    />
+    {% if not standalone %}
+    <div class="note-meta">
+      <div class="note-id">ID: {{ note.id }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="note-wrapper">
+    <div id="editor" class="note"></div>
+    <div class="char-count" id="char-count">0</div>
+  </div>
+
+  {% if not standalone %}
+  {% include "components/toolbar.html" %}
+  {% endif %}
+
+  <div class="status-bar">
+    <div class="status-item" id="save-status" data-state="saved">Saved</div>
+    {% if not standalone %}
+    <div class="status-item conflict-warning" id="conflict-warning">Edited elsewhere – <a href="" onclick="location.reload(); return false;">reload</a></div>
+    {% endif %}
+    <div class="status-item" id="spellcheck-status" data-state="on">Spellcheck: On</div>
+  </div>
+
+  {% if not standalone and notes %}
+  <div class="notes-list">
+    <h3 class="notes-list-title">Recent Notes</h3>
+    {% for n in notes %}
+      {% include "components/notecard.html" with context %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

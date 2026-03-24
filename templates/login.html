@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(function(){try{var s=JSON.parse(localStorage.getItem('bootnote-settings'));var t=(s&&s.theme)||'auto';var c=t==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark-mode':'light-mode'):t+'-mode';document.documentElement.classList.add(c);}catch(e){}})();
+</script>
+<title>{% if mode == 'register' %}Create Account{% else %}Sign In{% endif %} — bootnote</title>
+<link rel="icon" type="image/png" href="/static/favicon/favicon-96x96.png" sizes="96x96" />
+<link rel="stylesheet" href="/static/css/main.css">
+<script src="/static/js/settings-manager.js"></script>
+<style>
+.auth-page { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:80vh; padding:24px; }
+.auth-card { width:100%; max-width:380px; }
+.auth-title { font-size:1.75rem; font-weight:700; margin-bottom:6px; letter-spacing:-0.02em; }
+.auth-subtitle { font-size:0.9rem; color:var(--muted); margin-bottom:28px; }
+.auth-form { display:flex; flex-direction:column; gap:16px; }
+.auth-field { display:flex; flex-direction:column; gap:6px; }
+.auth-label { font-size:0.85rem; font-weight:500; color:var(--muted); }
+.auth-input { padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); font-size:1rem; font-family:inherit; outline:none; transition:border-color 150ms; }
+.auth-input:focus { border-color:var(--blue); }
+.auth-input::placeholder { color:var(--muted); opacity:0.6; }
+.auth-submit { padding:10px 20px; border:none; border-radius:8px; background:var(--blue); color:#fff; font-size:1rem; font-weight:600; font-family:inherit; cursor:pointer; transition:opacity 150ms; margin-top:4px; }
+.auth-submit:hover { opacity:0.9; }
+.auth-error { padding:10px 14px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#dc2626; font-size:0.875rem; margin-bottom:16px; }
+body.dark-mode .auth-error { background:#2d1b1b; border-color:#5c2020; color:#f87171; }
+.auth-switch { margin-top:20px; font-size:0.875rem; color:var(--muted); text-align:center; }
+.auth-switch a { color:var(--blue); text-decoration:none; font-weight:500; }
+.auth-switch a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    {% if mode == 'register' %}
+    <h1 class="auth-title">Create account</h1>
+    <p class="auth-subtitle">{% if is_first_user %}Set up your first bootnote account.{% else %}Create a new account to start taking notes.{% endif %}</p>
+    {% else %}
+    <h1 class="auth-title">Sign in</h1>
+    <p class="auth-subtitle">Welcome back to bootnote.</p>
+    {% endif %}
+
+    {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+
+    <form class="auth-form" method="POST" action="/{{ mode }}">
+      <div class="auth-field">
+        <label class="auth-label" for="username">Username</label>
+        <input class="auth-input" type="text" id="username" name="username" placeholder="username" required autofocus autocomplete="username" minlength="2" maxlength="30">
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="password">Password</label>
+        <input class="auth-input" type="password" id="password" name="password" placeholder="••••••••" required autocomplete="{% if mode == 'register' %}new-password{% else %}current-password{% endif %}">
+      </div>
+      {% if mode == 'register' %}
+      <div class="auth-field">
+        <label class="auth-label" for="confirm">Confirm password</label>
+        <input class="auth-input" type="password" id="confirm" name="confirm" placeholder="••••••••" required autocomplete="new-password">
+      </div>
+      {% endif %}
+      <button type="submit" class="auth-submit">{% if mode == 'register' %}Create account{% else %}Sign in{% endif %}</button>
+    </form>
+
+    <div class="auth-switch">
+      {% if mode == 'register' %}
+      Already have an account? <a href="/login">Sign in</a>
+      {% elif registration_allowed %}
+      Need an account? <a href="/register">Create one</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

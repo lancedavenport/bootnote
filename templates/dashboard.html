@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Dashboard</title>
+<link rel="stylesheet" href="/static/css/note.css">
+<style>
+.drop-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(4px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.drop-overlay.active {
+    display: flex;
+}
+
+.drop-overlay-icon {
+    width: 48px;
+    height: 48px;
+    color: var(--blue);
+}
+
+.drop-overlay-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.drop-overlay-hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="drop-overlay" id="drop-overlay">
+    <svg class="drop-overlay-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+    </svg>
+    <div class="drop-overlay-text">Drop to import</div>
+    <div class="drop-overlay-hint">.json, .txt, .md</div>
+</div>
+
+<div class="notes-page">
+    <div class="dashboard-header">
+        <h1 class="notes-title">All Notes</h1>
+        <div class="dashboard-controls">
+            <label class="sort-btn import-btn" title="Import note from file">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Import</span>
+                <input type="file" id="import-file" accept=".json,.txt,.md" hidden>
+            </label>
+            <button class="sort-btn" id="sort-btn" title="Change sort mode">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 5h10"></path>
+                    <path d="M11 9h7"></path>
+                    <path d="M11 13h4"></path>
+                    <path d="M3 17l3 3 3-3"></path>
+                    <path d="M6 18V4"></path>
+                </svg>
+                <span id="sort-label">Loading...</span>
+            </button>
+            <button class="reverse-btn" id="reverse-btn" title="Reverse sort order">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14"></path>
+                    <path d="m19 12-7 7-7-7"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    {% if notes %}
+    <div class="notes-grid" id="notes-grid">
+        {% for n in notes %}
+        {% include "components/notecard.html" %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="notes-empty">
+        <p>No notes yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/toolbar.js"></script>
+<script src="/static/js/select.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // -----------------------
+    // Sort / reverse
+    // -----------------------
+    const sortBtn = document.getElementById('sort-btn');
+    const reverseBtn = document.getElementById('reverse-btn');
+    const sortLabel = document.getElementById('sort-label');
+
+    const sortModes = {
+        'updated': 'Updated',
+        'opened': 'Opened',
+        'created': 'Created',
+        'title': 'A-Z'
+    };
+    const sortKeys = Object.keys(sortModes);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentSort = urlParams.get('sort') || window.settings.get('dashboard_sort', 'updated');
+    let currentReverse = urlParams.get('reverse') === 'true' || (urlParams.get('reverse') === null && window.settings.get('dashboard_reverse', false));
+
+    function updateSortUI() {
+        sortLabel.textContent = sortModes[currentSort];
+        const svg = reverseBtn.querySelector('svg');
+        if (currentReverse) {
+            svg.innerHTML = '<path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path>';
+        } else {
+            svg.innerHTML = '<path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path>';
+        }
+    }
+
+    function navigateWithSettings() {
+        const reverseParam = currentReverse ? '&reverse=true' : '&reverse=false';
+        window.location.href = `/dashboard?sort=${currentSort}${reverseParam}`;
+    }
+
+    sortBtn.addEventListener('click', function() {
+        const currentIndex = sortKeys.indexOf(currentSort);
+        currentSort = sortKeys[(currentIndex + 1) % sortKeys.length];
+        navigateWithSettings();
+    });
+
+    reverseBtn.addEventListener('click', function() {
+        currentReverse = !currentReverse;
+        navigateWithSettings();
+    });
+
+    updateSortUI();
+
+    // -----------------------
+    // Import (shared upload function)
+    // -----------------------
+    async function uploadFile(file) {
+        const form = new FormData();
+        form.append('file', file);
+
+        try {
+            const res = await fetch('/import', {
+                method: 'POST',
+                body: form,
+                redirect: 'follow'
+            });
+            if (res.redirected) {
+                window.location.href = res.url;
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Import failed');
+            }
+        } catch (err) {
+            logger.error('Import error:', err);
+            alert('Import failed');
+        }
+    }
+
+    // File input button
+    const importFile = document.getElementById('import-file');
+    if (importFile) {
+        importFile.addEventListener('change', async function() {
+            const file = this.files[0];
+            if (!file) return;
+            await uploadFile(file);
+            this.value = '';
+        });
+    }
+
+    // -----------------------
+    // Drag and drop
+    // -----------------------
+    const overlay = document.getElementById('drop-overlay');
+    let dragCounter = 0;
+
+    document.addEventListener('dragenter', function(e) {
+        e.preventDefault();
+        dragCounter++;
+        if (dragCounter === 1) {
+            overlay.classList.add('active');
+        }
+    });
+
+    document.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter === 0) {
+            overlay.classList.remove('active');
+        }
+    });
+
+    document.addEventListener('dragover', function(e) {
+        e.preventDefault();
+    });
+
+    document.addEventListener('drop', async function(e) {
+        e.preventDefault();
+        dragCounter = 0;
+        overlay.classList.remove('active');
+
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!['json', 'txt', 'md'].includes(ext)) {
+            alert('Unsupported file type. Use .json, .txt, or .md');
+            return;
+        }
+
+        await uploadFile(file);
+    });
+});
+</script>
+{% endblock %}
